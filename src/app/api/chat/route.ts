@@ -15,23 +15,19 @@ export async function POST(request: NextRequest) {
     if (!message) {
       return NextResponse.json({ error: 'Message is required' }, { status: 400 });
     }
-
-    // Thử với model flash trước
     let model;
     let modelName = 'gemini-1.5-flash';
     
     try {
       model = genAI.getGenerativeModel({ model: modelName });
     } catch {
-      // Fallback to pro model
       modelName = 'gemini-1.5-pro';
       model = genAI.getGenerativeModel({ model: modelName });
     }
 
-    // Tạo context từ lịch sử hội thoại (giới hạn để tránh quá dài)
     let contextPrompt = '';
     if (conversationHistory && conversationHistory.length > 0) {
-      const recentHistory = conversationHistory.slice(-5); // Chỉ lấy 5 tin nhắn gần nhất
+      const recentHistory = conversationHistory.slice(-5);
       contextPrompt = 'Ngữ cảnh cuộc hội thoại gần đây:\n';
       recentHistory.forEach((msg: Message) => {
         contextPrompt += `${msg.isUser ? 'Người dùng' : 'AI'}: ${msg.text.substring(0, 100)}...\n`;
@@ -41,7 +37,6 @@ export async function POST(request: NextRequest) {
 
     const prompt = contextPrompt + message;
     
-    // Retry logic với timeout
     const maxRetries = 2;
     
     for (let i = 0; i < maxRetries; i++) {
@@ -66,18 +61,13 @@ export async function POST(request: NextRequest) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         console.log(`Attempt ${i + 1} failed:`, errorMessage);
         
-        // Nếu lỗi 503 (overloaded) thì đợi và thử lại
         if (errorMessage.includes('overloaded') || errorMessage.includes('503')) {
-          await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1))); // Exponential backoff
+          await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
           continue;
         }
-        
-        // Nếu lỗi khác thì break
         break;
       }
     }
-
-    // Nếu tất cả đều fail, trả về response mặc định
     return NextResponse.json({ 
       success: true, 
       message: 'Xin lỗi, tôi đang gặp một chút vấn đề kỹ thuật. Tôi là một AI assistant và tôi sẵn sàng giúp đỡ bạn. Bạn có thể thử hỏi lại câu hỏi không?',

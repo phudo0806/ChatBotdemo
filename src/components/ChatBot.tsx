@@ -16,7 +16,7 @@ const ChatBot: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      text: 'Xin chào! Tôi là trợ lý AI được hỗ trợ bởi Google Gemini. Tôi có thể trò chuyện với bạn và tạo ảnh từ mô tả của bạn. Hãy thử gõ "tạo ảnh [mô tả]" để tôi tạo ảnh cho bạn!',
+      text: 'Xin chào! Tôi là trợ lý Chatbot đẹp trai. Tôi có thể trò chuyện với bạn và tạo ảnh từ mô tả của bạn. Hãy thử gõ "tạo ảnh [mô tả]" để tôi tạo ảnh cho bạn!',
       isUser: false,
       timestamp: new Date(),
     },
@@ -89,7 +89,7 @@ const ChatBot: React.FC = () => {
         },
         body: JSON.stringify({ 
           message: userMessage,
-          conversationHistory: history.slice(-10) // Chỉ gửi 10 tin nhắn gần nhất
+          conversationHistory: history.slice(-10)
         }),
       });
 
@@ -122,7 +122,6 @@ const ChatBot: React.FC = () => {
     setIsTyping(true);
 
     try {
-      // Kiểm tra xem có phải yêu cầu tạo ảnh không
       if (isImageGenerationRequest(currentInput)) {
         const imagePrompt = extractImagePrompt(currentInput);
         const imageUrl = await generateImage(imagePrompt);
@@ -147,7 +146,6 @@ const ChatBot: React.FC = () => {
           setMessages(prev => [...prev, errorMessage]);
         }
       } else {
-        // Gửi tin nhắn thường đến AI
         const aiResponse = await sendMessageToAI(currentInput, messages);
         const botResponse: Message = {
           id: (Date.now() + 1).toString(),
@@ -157,7 +155,7 @@ const ChatBot: React.FC = () => {
         };
         setMessages(prev => [...prev, botResponse]);
       }
-    } catch (error) {
+    } catch {
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         text: 'Xin lỗi, có lỗi xảy ra. Vui lòng thử lại.',
@@ -179,7 +177,6 @@ const ChatBot: React.FC = () => {
 
   return (
     <div className="flex flex-col h-screen max-w-4xl mx-auto bg-gray-50">
-      {/* Header */}
       <div className="bg-white border-b border-gray-200 p-4 shadow-sm">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
@@ -206,7 +203,6 @@ const ChatBot: React.FC = () => {
         </div>
       </div>
 
-      {/* Messages Container */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((message) => (
           <div
@@ -222,7 +218,6 @@ const ChatBot: React.FC = () => {
             >
               <p className="text-sm leading-relaxed">{message.text}</p>
               
-              {/* Hiển thị ảnh nếu có */}
               {message.imageUrl && (
                 <div className="mt-2">
                   <Image
@@ -250,7 +245,6 @@ const ChatBot: React.FC = () => {
           </div>
         ))}
 
-        {/* Typing Indicator */}
         {(isTyping || isGeneratingImage) && (
           <div className="flex justify-start">
             <div className="bg-white text-gray-800 border border-gray-200 rounded-2xl rounded-bl-sm shadow-sm px-4 py-2">
@@ -269,7 +263,6 @@ const ChatBot: React.FC = () => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Area */}
       <div className="bg-white border-t border-gray-200 p-4">
         <div className="flex space-x-2">
           <div className="flex-1 relative">
@@ -312,7 +305,6 @@ const ChatBot: React.FC = () => {
           </button>
         </div>
         
-        {/* Quick Actions */}
         <div className="flex flex-wrap gap-2 mt-3">
           <button
             onClick={() => setInputText('Xin chào! Bạn có thể giúp tôi về gì?')}
@@ -344,7 +336,6 @@ const ChatBot: React.FC = () => {
           </button>
         </div>
         
-        {/* Hướng dẫn */}
         <div className="mt-2 text-xs text-gray-500 text-center">
           💡 Mẹo: Gõ &quot;tạo ảnh [mô tả]&quot; để tôi tạo ảnh cho bạn
         </div>
